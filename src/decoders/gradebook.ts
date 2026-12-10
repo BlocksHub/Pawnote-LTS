@@ -1,7 +1,7 @@
 import { GradeBook, GradeBookSubject } from "~/models/gradebook";
 import { decodeSubject } from "./subject";
 import { gradebookPDF } from "~/api";
-import { PageUnavailableError, Period, SessionHandle } from "~/models";
+import { PageUnavailableError, Period, ServerSideError, SessionHandle } from "~/models";
 
 /**
  * Decode the grade book from the response of PageBulletins.
@@ -42,10 +42,19 @@ export const decodeGradeBook = async (session: SessionHandle, period: Period, gr
     }
   );
 
+  let url: string | undefined;
+  try {
+    url = await gradebookPDF(session, period);
+  }
+  catch (error) {
+    // Some instances refuse to generate the PDF even though the grade book is readable.
+    if (!(error instanceof ServerSideError)) throw error;
+  }
+
   return {
     overallAssessments,
     graph: gradeBookData?.graphe?.replace("\\n", ""),
     subjects,
-    url: await gradebookPDF(session, period)
+    url
   };
 };

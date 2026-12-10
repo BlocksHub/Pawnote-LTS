@@ -14,7 +14,11 @@ export type GradeBook = Readonly<{
    */
   graph?: string;
   subjects: GradeBookSubject[];
-  url: string;
+  /**
+   * URL to download the grade book as a PDF file,
+   * `undefined` when the server could not generate it.
+   */
+  url?: string;
 }>;
 
 export type GradeBookSubject = {
